@@ -1,23 +1,11 @@
-# Python
-__pycache__/
-*.py[cod]
-*.sqlite3
 
-# Django
-.env
-staticfiles/
-media/
 
-# Virtual environment
 venv/
 env/
 
-# VS Code
 .vscode/
 
-# Docker
 *.log
 
-# OS
 Thumbs.db
 .DS_Store
