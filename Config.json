@@ -1,0 +1,19 @@
+{
+    "Application": {
+        "Name": "IQSoft IEMode",
+        "Version": "1.0.0"
+    },
+    "EnterpriseSiteList": {
+        "Version": 1
+    },
+    "Edge": {
+        "PolicyPath": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "SiteListPath": "C:\\ProgramData\\IQSoft\\sites.xml",
+        "IntegrationLevel": 1
+    },
+    "Logging": {
+        "Path": "C:\\ProgramData\\IQSoft\\Logs\\IQSoft-IEMode.log"
+    },
+    "Sites": [
+    ]
+}
