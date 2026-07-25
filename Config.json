@@ -1,7 +1,7 @@
 {
     "Application": {
         "Name": "IQSoft IEMode",
-        "Version": "1.0.0"
+        "Version": "5.0.0"
     },
     "EnterpriseSiteList": {
         "Version": 1
@@ -15,5 +15,15 @@
         "Path": "C:\\ProgramData\\IQSoft\\Logs\\IQSoft-IEMode.log"
     },
     "Sites": [
+        {
+            "Url": "discoverer.chsanpablo.com.pe:7778",
+            "CompatMode": "Default",
+            "OpenIn": "IE11"
+        },
+        {
+            "Url": "oasiqsoft.sanpablo.com.pe:7778",
+            "CompatMode": "Default",
+            "OpenIn": "IE11"
+        }
     ]
 }

@@ -1,37 +1,32 @@
 Set-StrictMode -Version Latest
-
 $ErrorActionPreference = 'Stop'
 
-Import-Module "$PSScriptRoot\Modules\Configuration.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Logger.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Policy.psm1" -Force
-
-$config = Get-Configuration -Path "$PSScriptRoot\Config.json"
+$logPath = 'C:\ProgramData\IQSoft\Logs\IQSoft-IEMode.log'
 
 try {
 
-    Remove-EdgePolicies -Configuration $config
+    Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
 
-    if (Test-Path $config.Edge.SiteListPath) {
-
-        Remove-Item `
-            -LiteralPath $config.Edge.SiteListPath `
-            -Force
-
+    $config = Get-Configuration -Path "$PSScriptRoot\Config.json"
+    if (-not [string]::IsNullOrWhiteSpace($config.Logging.Path)) {
+        $logPath = $config.Logging.Path
     }
 
-    Write-Log `
-        -Path $config.Logging.Path `
-        -Message 'Uninstallation completed successfully.'
+    Assert-Administrator
+    Remove-EdgePolicies -Configuration $config
+
+    if (Test-Path -LiteralPath $config.Edge.SiteListPath) {
+        Remove-Item -LiteralPath $config.Edge.SiteListPath -Force
+    }
+
+    Write-IELog -Path $logPath -Message 'Desinstalacion completada correctamente.'
+    exit 0
 
 }
 catch {
 
-    Write-Log `
-        -Path $config.Logging.Path `
-        -Level ERROR `
-        -Message $_.Exception.Message
-
-    throw
+    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
+    try { Write-IELog -Path $logPath -Level 'ERROR' -Message $_.Exception.Message } catch { }
+    exit 1
 
 }

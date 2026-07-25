@@ -1,43 +1,33 @@
 Set-StrictMode -Version Latest
-
 $ErrorActionPreference = 'Stop'
 
-Import-Module "$PSScriptRoot\Modules\Configuration.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Logger.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Validation.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\SiteList.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Policy.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\Edge.psm1" -Force
-Import-Module "$PSScriptRoot\Modules\System.psm1" -Force
-
-$config = Get-Configuration -Path "$PSScriptRoot\Config.json"
-
-$Context = [PSCustomObject]@{
-    Configuration = $config
-}
+$logPath = 'C:\ProgramData\IQSoft\Logs\IQSoft-IEMode.log'
 
 try {
 
+    Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
+
+    $config = Get-Configuration -Path "$PSScriptRoot\Config.json"
+    if (-not [string]::IsNullOrWhiteSpace($config.Logging.Path)) {
+        $logPath = $config.Logging.Path
+    }
+
+    $Context = [PSCustomObject]@{ Configuration = $config }
+
     Invoke-Validation -Context $Context
-
-    Sync-SiteList -Context $Context
-
-    Sync-Policies -Context $Context
-
+    Sync-SiteList     -Context $Context
+    Sync-Policies     -Context $Context
     Restart-Edge
 
-    Write-Log `
-        -Path $config.Logging.Path `
-        -Message 'Repair completed successfully.'
+    Write-IELog -Path $logPath -Message 'Reparacion completada correctamente.'
+    exit 0
 
 }
 catch {
 
-    Write-Log `
-        -Path $config.Logging.Path `
-        -Level ERROR `
-        -Message $_.Exception.Message
-
-    throw
+    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "LINE:  $($_.InvocationInfo.ScriptName):$($_.InvocationInfo.ScriptLineNumber)" -ForegroundColor Red
+    try { Write-IELog -Path $logPath -Level 'ERROR' -Message $_.Exception.Message } catch { }
+    exit 1
 
 }
