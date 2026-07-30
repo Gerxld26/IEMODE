@@ -1,5 +1,3 @@
-Set-StrictMode -Version Latest
-
 <#
 .SYNOPSIS
     Lista todos los sitios configurados para IE Mode.
@@ -9,6 +7,7 @@ Set-StrictMode -Version Latest
 #>
 
 $ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
 
 $configPath = Join-Path $PSScriptRoot 'Config.json'
 

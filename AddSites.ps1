@@ -1,5 +1,3 @@
-Set-StrictMode -Version Latest
-
 <#
 .SYNOPSIS
     Agrega URLs a la lista de sitios para IE Mode en Edge.
@@ -41,6 +39,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
 
 $configPath = Join-Path $PSScriptRoot 'Config.json'
 

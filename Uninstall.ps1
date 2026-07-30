@@ -1,32 +1,20 @@
+<#
+.SYNOPSIS
+    Retira la directiva de IE Mode de ESTE equipo.
+.PARAMETER Quiet
+    Sin banner ni pausas.
+#>
+[CmdletBinding()]
+param([switch]$Quiet)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$logPath = 'C:\ProgramData\IQSoft\Logs\IQSoft-IEMode.log'
+Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
 
-try {
+if (-not $Quiet) { Set-ConsoleWindow -Width 110 -Height 42 -Title 'GeralDev - IQSoft IEMode - Desinstalacion' }
 
-    Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
+$ok = Invoke-LocalUninstall -Root $PSScriptRoot -Quiet:$Quiet
+if (-not $Quiet) { Show-Watermark }
 
-    $config = Get-Configuration -Path "$PSScriptRoot\Config.json"
-    if (-not [string]::IsNullOrWhiteSpace($config.Logging.Path)) {
-        $logPath = $config.Logging.Path
-    }
-
-    Assert-Administrator
-    Remove-EdgePolicies -Configuration $config
-
-    if (Test-Path -LiteralPath $config.Edge.SiteListPath) {
-        Remove-Item -LiteralPath $config.Edge.SiteListPath -Force
-    }
-
-    Write-IELog -Path $logPath -Message 'Desinstalacion completada correctamente.'
-    exit 0
-
-}
-catch {
-
-    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-    try { Write-IELog -Path $logPath -Level 'ERROR' -Message $_.Exception.Message } catch { }
-    exit 1
-
-}
+exit $(if ($ok) { 0 } else { 1 })

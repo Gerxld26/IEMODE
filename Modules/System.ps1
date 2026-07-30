@@ -1,10 +1,14 @@
 Set-StrictMode -Version Latest
 
-function Assert-Administrator {
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+function Test-IsAdministrator {
+    $identity  = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        throw [System.Security.SecurityException]::new('Administrator privileges are required.')
+    return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Assert-Administrator {
+    if (-not (Test-IsAdministrator)) {
+        throw [System.Security.SecurityException]::new('Se requieren privilegios de Administrador.')
     }
 }
 
@@ -19,7 +23,7 @@ function Get-PowerShellVersion {
 function Test-RegistryAccess {
     param([string]$Path)
     try {
-        if (-not (Test-Path $Path)) {
+        if (-not (Test-Path -LiteralPath $Path)) {
             New-Item -Path $Path -Force | Out-Null
         }
         return $true

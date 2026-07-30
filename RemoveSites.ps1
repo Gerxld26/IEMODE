@@ -1,5 +1,3 @@
-Set-StrictMode -Version Latest
-
 <#
 .SYNOPSIS
     Elimina URLs de la lista de sitios IE Mode.
@@ -28,6 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
 
 $configPath = Join-Path $PSScriptRoot 'Config.json'
 
@@ -50,10 +49,10 @@ foreach ($url in $Urls) {
 
     $cleanUrl = $url.Trim() -replace '^https?://','' -replace '/$',''
 
-    $match = $sitesList | Where-Object { $_.Url -eq $cleanUrl }
+    $match = @($sitesList | Where-Object { $_.Url -eq $cleanUrl })
 
-    if ($match) {
-        $sitesList.Remove($match)
+    if ($match.Count -gt 0) {
+        foreach ($m in $match) { $sitesList.Remove($m) }
         Write-Host "[-] Removed: $cleanUrl" -ForegroundColor Red
         $removed++
     }
@@ -61,6 +60,11 @@ foreach ($url in $Urls) {
         Write-Warning "URL not found: $cleanUrl"
     }
 
+}
+
+if ($sitesList.Count -eq 0) {
+    Write-Error 'No puedes quedarte sin sitios configurados. Operacion cancelada.'
+    return
 }
 
 $config.Sites = $sitesList.ToArray()

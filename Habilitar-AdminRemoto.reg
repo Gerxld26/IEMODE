@@ -1,0 +1,31 @@
+Windows Registry Editor Version 5.00
+
+; ============================================================
+;  GeralDev - IQSoft IEMode
+;  Habilitar administracion remota con cuentas LOCALES
+; ============================================================
+;
+;  Que hace:
+;    Desactiva el filtrado de token UAC para el logon de RED de cuentas
+;    locales (LocalAccountTokenFilterPolicy = 1). Sin esto, un admin LOCAL
+;    (.\administrador) que se conecta por red recibe un token de usuario
+;    estandar y no puede escribir en HKLM ni en C:, dando "Acceso denegado".
+;
+;  Cuando usarlo:
+;    Solo en equipos donde el despliegue masivo da "Acceso denegado" pese a
+;    que las credenciales locales son correctas.
+;
+;  Como desplegarlo:
+;    - Por GPO: Preferencias de equipo > Configuracion > Registro, o un
+;      script de inicio que importe este .reg.
+;    - Manual en un equipo:  reg import Habilitar-AdminRemoto.reg
+;
+;  Nota de seguridad:
+;    Habilita administracion remota con cuentas locales (aumenta la superficie
+;    Pass-the-Hash). En entornos con dominio, preferir una cuenta de DOMINIO
+;    con admin local (no se ve afectada por esta politica) o desplegar por GPO.
+;
+; ============================================================
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System]
+"LocalAccountTokenFilterPolicy"=dword:00000001

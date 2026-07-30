@@ -9,3 +9,6 @@ env/
 
 Thumbs.db
 .DS_Store
+Credenciales.xml
+Reports/Despliegue-*
+Pendientes.txt

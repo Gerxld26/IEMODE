@@ -9,7 +9,8 @@
     "Edge": {
         "PolicyPath": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
         "SiteListPath": "C:\\ProgramData\\IQSoft\\sites.xml",
-        "IntegrationLevel": 1
+        "IntegrationLevel": 1,
+        "ReloadInIEModeAllowed": true
     },
     "Logging": {
         "Path": "C:\\ProgramData\\IQSoft\\Logs\\IQSoft-IEMode.log"

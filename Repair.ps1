@@ -1,33 +1,20 @@
+<#
+.SYNOPSIS
+    Reaplica la directiva de IE Mode en ESTE equipo.
+.PARAMETER Quiet
+    Sin banner ni pausas. Ideal para tarea programada al inicio.
+#>
+[CmdletBinding()]
+param([switch]$Quiet)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$logPath = 'C:\ProgramData\IQSoft\Logs\IQSoft-IEMode.log'
+Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
 
-try {
+if (-not $Quiet) { Set-ConsoleWindow -Width 110 -Height 42 -Title 'GeralDev - IQSoft IEMode - Reparacion' }
 
-    Import-Module "$PSScriptRoot\Modules\IEMode.psm1" -Force -DisableNameChecking
+$ok = Invoke-LocalRepair -Root $PSScriptRoot -Quiet:$Quiet
+if (-not $Quiet) { Show-Watermark }
 
-    $config = Get-Configuration -Path "$PSScriptRoot\Config.json"
-    if (-not [string]::IsNullOrWhiteSpace($config.Logging.Path)) {
-        $logPath = $config.Logging.Path
-    }
-
-    $Context = [PSCustomObject]@{ Configuration = $config }
-
-    Invoke-Validation -Context $Context
-    Sync-SiteList     -Context $Context
-    Sync-Policies     -Context $Context
-    Restart-Edge
-
-    Write-IELog -Path $logPath -Message 'Reparacion completada correctamente.'
-    exit 0
-
-}
-catch {
-
-    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "LINE:  $($_.InvocationInfo.ScriptName):$($_.InvocationInfo.ScriptLineNumber)" -ForegroundColor Red
-    try { Write-IELog -Path $logPath -Level 'ERROR' -Message $_.Exception.Message } catch { }
-    exit 1
-
-}
+exit $(if ($ok) { 0 } else { 1 })
